@@ -1,0 +1,44 @@
+/* src/styles/global.css */
+@import "tailwindcss";
+@import "./theme.css";
+
+/* Tokens extra usados en el ejemplo de clase (si no están en theme.css) */
+:root {
+  --space-sm: 0.5rem;
+  --background-1: var(--bg);
+  --background-2: var(--surface);
+  --foreground: var(--text);
+}
+
+[data-theme="dark"],
+.dark {
+  --background-1: var(--bg);
+  --background-2: var(--surface);
+  --foreground: var(--text);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background-1: var(--bg);
+    --background-2: var(--surface);
+    --foreground: var(--text);
+  }
+}
+
+@layer base {
+  body {
+    font-family: system-ui, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+  }
+
+  h1 {
+    background-color: var(--surface);
+    color: var(--text);
+    border-bottom: 2px solid var(--primary);
+    padding: var(--space-sm);
+    margin-bottom: var(--space-sm);
+    font-weight: bold;
+    font-size: var(--font-size-lg);
+  }
+}

@@ -1,0 +1,108 @@
+/* src/styles/theme.css */
+
+:root {
+  /* =========================================
+     1. PALETA BASE (Del logo Pague Menos)
+     ========================================= */
+  --pm-blue-vivid: #0082d6;
+  --pm-blue-bright: #0ea5e9;
+  --pm-blue-sky: #38bdf8;
+  --pm-blue-deep: #075985;
+  --pm-blue-navy: #0b192c;
+  --pm-blue-midnight: #07111e;
+
+  --pm-yellow-vivid: #f59e0b;
+  --pm-yellow-bright: #fbbf24;
+  --pm-yellow-glow: #fcd34d;
+  --pm-yellow-dark: #d97706;
+
+  --surface-light-page: #f4f7fb;
+  --surface-light-card: #ffffff;
+  --surface-light-subtle: #eaf2fa;
+  --ink-light-primary: #0f172a;
+  --ink-light-secondary: #475569;
+  --line-light: #dbe6f2;
+
+  --surface-dark-page: #07111e;
+  --surface-dark-card: #0e1d32;
+  --surface-dark-elevated: #162945;
+  --ink-dark-primary: #f8fafc;
+  --ink-dark-secondary: #94a3b8;
+  --line-dark: #1e3556;
+
+  /* =========================================
+     2. MODO CLARO (Moderno, limpio y comercial)
+     ========================================= */
+  --bg: var(--surface-light-page);
+  --surface: var(--surface-light-card);
+  --surface-alt: var(--surface-light-subtle);
+  --text: var(--ink-light-primary);
+  --text-muted: var(--ink-light-secondary);
+
+  --primary: var(--pm-blue-vivid);
+  --primary-hover: var(--pm-blue-deep);
+  --primary-contrast: #ffffff;
+
+  --secondary: var(--pm-yellow-vivid);
+  --secondary-hover: var(--pm-yellow-dark);
+  --secondary-contrast: #0f172a;
+
+  --accent: var(--pm-blue-bright);
+  --border: var(--line-light);
+
+  /* Feedback */
+  --info: #0284c7;
+  --success: #16a34a;
+  --warning: #f59e0b;
+  --danger: #e11d48;
+
+  /* Typography */
+  --font-size-sm: 0.8rem;
+  --font-size-md: 1.1rem;
+  --font-size-lg: 1.3rem;
+  --font-size-xl: 1.75rem;
+}
+
+/* =========================================
+   3. MODO OSCURO (Contraste nítido y moderno)
+   ========================================= */
+[data-theme="dark"],
+.dark {
+  --bg: var(--surface-dark-page);
+  --surface: var(--surface-dark-card);
+  --surface-alt: var(--surface-dark-elevated);
+  --text: var(--ink-dark-primary);
+  --text-muted: var(--ink-dark-secondary);
+
+  --primary: var(--pm-blue-sky);
+  --primary-hover: var(--pm-blue-bright);
+  --primary-contrast: #07111e;
+
+  --secondary: var(--pm-yellow-bright);
+  --secondary-hover: var(--pm-yellow-glow);
+  --secondary-contrast: #07111e;
+
+  --accent: var(--pm-yellow-bright);
+  --border: var(--line-dark);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: var(--surface-dark-page);
+    --surface: var(--surface-dark-card);
+    --surface-alt: var(--surface-dark-elevated);
+    --text: var(--ink-dark-primary);
+    --text-muted: var(--ink-dark-secondary);
+
+    --primary: var(--pm-blue-sky);
+    --primary-hover: var(--pm-blue-bright);
+    --primary-contrast: #07111e;
+
+    --secondary: var(--pm-yellow-bright);
+    --secondary-hover: var(--pm-yellow-glow);
+    --secondary-contrast: #07111e;
+
+    --accent: var(--pm-yellow-bright);
+    --border: var(--line-dark);
+  }
+}
