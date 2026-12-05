@@ -28,7 +28,8 @@
 @layer base {
   body {
     font-family: system-ui, sans-serif;
-    background-color: var(--bg);
+    /* background-color: var(--bg); */
+    background-color: transparent;
     color: var(--text);
   }
 

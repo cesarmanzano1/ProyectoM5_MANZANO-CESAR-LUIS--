@@ -1,10 +1,9 @@
-//src/pages/HomePage.tsx
+// src/pages/HomePage.tsx
 import { Link } from "react-router-dom";
-import banerInicioImg from "../assets/baner_inicio.jpg";
-import carritoImg from "../assets/carrito.png";
 import cestoImg from "../assets/cesto.png";
 import gaseosasImg from "../assets/gaseosas.png";
 import golosinasImg from "../assets/golosinas.png";
+import { InicioCarrusel } from "../componets/InicioCarrusel";
 import { ProductList } from "../componets/ProductList";
 
 const CATEGORIES = [
@@ -27,32 +26,12 @@ const CATEGORIES = [
     description: "Almacén diario: yerba, aceite, arroz, fideos y harinas.",
   },
 ];
+
 export function HomePage() {
   return (
     <div className="space-y-8">
-      {/* Banner principal con botón compacto más abajo */}
-      <section className="relative overflow-hidden rounded-3xl shadow-md">
-        <img
-          src={banerInicioImg}
-          alt="Bienvenido a Supermercado Pague Menos"
-          className="block h-auto min-h-[210px] w-full object-cover"
-        />
-
-        <div className="absolute bottom-2.5 left-5 sm:bottom-3.5 sm:left-12">
-          <Link
-            to="/products"
-            className="inline-flex items-center gap-2 rounded-full bg-[#0066cc] px-4 py-1.5 text-xs font-bold text-white shadow-md transition-all hover:scale-105 hover:bg-[#0052a3] sm:px-5 sm:py-2 sm:text-sm"
-          >
-            <img
-              src={carritoImg}
-              alt=""
-              className="h-4 w-4 object-contain"
-            />
-            <span>Ver productos</span>
-            <span className="text-sm leading-none">›</span>
-          </Link>
-        </div>
-      </section>
+      {/* Carrusel de banners en inicio */}
+      <InicioCarrusel />
 
       {/* Tarjetas de categorías */}
       <section className="grid grid-cols-1 gap-5 md:grid-cols-3">

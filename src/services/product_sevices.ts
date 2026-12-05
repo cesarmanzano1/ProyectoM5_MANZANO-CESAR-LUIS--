@@ -1,6 +1,8 @@
-// src/services/products_service.ts
+// // src/services/products_service.ts
 import {
+  addDoc,
   collection,
+  deleteDoc,
   doc,
   endAt,
   getDoc,
@@ -8,8 +10,10 @@ import {
   limit,
   orderBy,
   query,
+  serverTimestamp,
   startAfter,
   startAt,
+  updateDoc,
   where,
   type DocumentSnapshot,
   type QueryConstraint,
@@ -17,13 +21,11 @@ import {
 import { db } from "../config/firebase";
 import type { Product } from "../types/Product_types";
 
-// ===== TRANSFORMACIÓN DE DATOS =====
-// Convierte un documento de Firestore en un Product:
-// - Firestore no almacena el id dentro del documento.
-// - Los Timestamp se convierten a Date.
+export type CreateProductInput = Omit<Product, "id" | "createdAt" | "updatedAt">;
+export type UpdateProductInput = Partial<CreateProductInput>;
+
 function mapProduct(document: DocumentSnapshot): Product {
   const data = document.data();
-
   if (!data) {
     throw new Error("Documento de producto inválido");
   }
@@ -31,21 +33,18 @@ function mapProduct(document: DocumentSnapshot): Product {
   return {
     id: document.id,
     name: data.name ?? "",
-    nameLower: data.nameLower ?? (data.name ? String(data.name).toLowerCase() : ""),
     image: data.image ?? "",
     description: data.description ?? "",
     price: Number(data.price ?? 0),
     stock: Number(data.stock ?? 0),
-    categoryId: data.categoryId,
+    categoryId: data.categoryId ?? "mercaderia",
     createdAt: data.createdAt?.toDate(),
     updatedAt: data.updatedAt?.toDate(),
-  } as Product;
+  };
 }
 
-// ===== COLECCIÓN =====
 const productsCollection = collection(db, "products");
 
-// ===== OBTENER PRODUCTOS =====
 export const getProducts = async (): Promise<Product[]> => {
   const snapshot = await getDocs(productsCollection);
   return snapshot.docs.map(mapProduct);
@@ -56,18 +55,69 @@ export const getProductById = async (
 ): Promise<Product | null> => {
   const documentRef = doc(db, "products", productId);
   const snapshot = await getDoc(documentRef);
-
-  if (!snapshot.exists()) {
-    return null;
-  }
-
+  if (!snapshot.exists()) return null;
   return mapProduct(snapshot);
 };
 
-// ===== FILTRADO, BÚSQUEDA, PAGINACIÓN Y ORDENAMIENTO =====
+export const createProduct = async (
+  input: CreateProductInput,
+): Promise<Product> => {
+  const payload = {
+    name: input.name.trim(),
+    nameLower: input.name.trim().toLowerCase(),
+    description: input.description.trim(),
+    price: Number(input.price),
+    stock: Number(input.stock),
+    categoryId: input.categoryId ?? "mercaderia",
+    image: input.image,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  const docRef = await addDoc(productsCollection, payload);
+  return {
+    id: docRef.id,
+    ...input,
+    price: Number(input.price),
+    stock: Number(input.stock),
+  };
+};
+
+export const updateProduct = async (
+  productId: string,
+  input: UpdateProductInput,
+): Promise<void> => {
+  const docRef = doc(db, "products", productId);
+  const updatePayload: Record<string, unknown> = {
+    ...input,
+    updatedAt: serverTimestamp(),
+  };
+
+  if (typeof input.name === "string") {
+    updatePayload.name = input.name.trim();
+    updatePayload.nameLower = input.name.trim().toLowerCase();
+  }
+  if (typeof input.description === "string") {
+    updatePayload.description = input.description.trim();
+  }
+  if (typeof input.price === "number") {
+    updatePayload.price = Number(input.price);
+  }
+  if (typeof input.stock === "number") {
+    updatePayload.stock = Number(input.stock);
+  }
+
+  await updateDoc(docRef, updatePayload);
+};
+
+export const deleteProduct = async (productId: string): Promise<void> => {
+  const docRef = doc(db, "products", productId);
+  await deleteDoc(docRef);
+};
+
 export type ListProductsParams = {
   categoryId?: string | null;
-  searchPrefix?: string; // lowercase
+  searchPrefix?: string;
   pageSize?: number;
   cursor?: DocumentSnapshot | null;
 };
@@ -90,7 +140,6 @@ export async function listProducts(
   }
 
   if (normalizedSearch) {
-    // Requiere que los documentos tengan el campo `nameLower` en minúsculas
     constraints.push(orderBy("nameLower", "asc"));
     constraints.push(startAt(normalizedSearch));
     constraints.push(endAt(`${normalizedSearch}\uf8ff`));
@@ -102,7 +151,6 @@ export async function listProducts(
     constraints.push(startAfter(cursor));
   }
 
-  // Pedimos pageSize + 1 para saber si existe una página siguiente sin hacer otra consulta
   constraints.push(limit(pageSize + 1));
 
   const q = query(productsCollection, ...constraints);
@@ -113,9 +161,5 @@ export async function listProducts(
   const items = pageDocs.map(mapProduct);
   const lastDoc = pageDocs.length > 0 ? pageDocs[pageDocs.length - 1] : null;
 
-  return {
-    items,
-    lastDoc,
-    hasNextPage,
-  };
+  return { items, lastDoc, hasNextPage };
 }
