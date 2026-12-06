@@ -1,10 +1,11 @@
-<img src="src/assets/logo.png" alt="Logo Supermercado Pague Menos" width="110" />
-
+<p align="center">
+  <img src="src/assets/logo.png" alt="Logo Supermercado Pague Menos" width="180" />
+</p>
 # Supermercado Pague Menos — E-Commerce Full-Stack
 
 Aplicación web de comercio electrónico para **Supermercado Pague Menos**, con catálogo de productos filtrable por categorías, carrito persistente, lista de favoritos, autenticación con roles (`customer` y `admin`), checkout transaccional con descuento automático de stock, panel de administración con papelera de reciclaje (*soft delete*) y carga de imágenes en **AWS S3** mediante URLs prefirmadas.
 
-- **Demo en producción:** *(Agregar enlace de despliegue en Vercel)*
+* **Demo en producción:** [Ver aplicación en Vercel](https://proyectom5-manzano-cesar-luis.vercel.app/)
 
 > ![Vista general de Supermercado Pague Menos](src/assets/inicio-gif.gif)
 
