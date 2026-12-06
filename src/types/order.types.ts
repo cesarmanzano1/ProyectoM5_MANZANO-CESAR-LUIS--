@@ -1,3 +1,5 @@
+
+//src/types/order.types.ts
 export type OrderStatus = "confirmada";
 
 export interface OrderItemSnapshot {

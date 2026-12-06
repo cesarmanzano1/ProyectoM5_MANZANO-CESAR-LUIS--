@@ -1,4 +1,3 @@
-// // src/components/admin/AdminProductCard.tsx
 // src/components/admin/AdminProductCard.tsx
 import { Link } from "react-router-dom";
 import type { Product } from "../../types/Product_types";

@@ -1,9 +1,15 @@
 //src/pages/CartPage.tsx
-
-import { Title } from "../ui/Title";
-import { useCart } from "../contexts/carrito/usecarrito";
-import { Button } from "../ui/Button";
+// src/pages/CartPage.tsx
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import carritoVacioImg from "../assets/carro_vacio.png";
+import { ConfirmOrderModal } from "../componets/modales/ConfirmOrderModal";
+import { useAuth } from "../contexts/auth/useAuth";
+import { useCart } from "../contexts/carrito/usecarrito";
+import { useProducts } from "../contexts/producto/useProducts";
+import { createOrderAndDecrementStock } from "../services/orders.service";
+import { Button } from "../ui/Button";
+
 export function CartPage() {
   const {
     items,
@@ -14,15 +20,78 @@ export function CartPage() {
     removeFromCart,
     clearCart,
   } = useCart();
+  const { user, canBuy } = useAuth();
+  const { refreshProducts } = useProducts();
+  const navigate = useNavigate();
+
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+
+  const handleOpenConfirm = () => {
+    setCheckoutError(null);
+    if (!user || !canBuy) {
+      alert(
+        "Solo los usuarios con cuenta de cliente pueden finalizar la compra. Iniciá sesión para continuar.",
+      );
+      navigate("/login");
+      return;
+    }
+    setIsConfirmOpen(true);
+  };
+
+  const handleConfirmOrder = async () => {
+    if (!user) return;
+    setIsSubmitting(true);
+    setCheckoutError(null);
+
+    try {
+      await createOrderAndDecrementStock({
+        userId: user.uid,
+        userEmail: user.email,
+        userName: user.displayName || user.email.split("@")[0] || "Cliente",
+        items: items.map(({ product, quantity }) => ({
+          productId: product.id,
+          name: product.name,
+          price: product.price,
+          quantity,
+          image: product.image,
+        })),
+        total: totalPrice,
+      });
+
+      await refreshProducts();
+      clearCart();
+      setIsConfirmOpen(false);
+      alert(
+        "¡Compra realizada con éxito! Ya puedes retirar tu pedido en el local",
+      );
+      navigate("/my-orders");
+    } catch (err) {
+      setCheckoutError(
+        err instanceof Error ? err.message : "No se pudo procesar la compra.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <section className="space-y-6">
       <div className="flex items-center justify-between">
-        {/* <Title as="h1">Tu Carrito</Title> */}
         <span className="rounded-full bg-[var(--secondary)] px-3 py-1 text-xs font-bold text-[var(--secondary-contrast)]">
           {totalItems} {totalItems === 1 ? "unidad" : "unidades"}
         </span>
       </div>
+
+      {checkoutError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-400 bg-red-500/10 p-3 text-xs font-semibold text-red-500"
+        >
+          {checkoutError}
+        </div>
+      )}
 
       {items.length === 0 ? (
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
@@ -59,7 +128,8 @@ export function CartPage() {
                     ${product.price.toLocaleString("es-AR")} c/u
                   </p>
                   <p className="mt-1 text-sm font-bold text-[var(--primary)]">
-                    Subtotal: ${(product.price * quantity).toLocaleString("es-AR")}
+                    Subtotal: $
+                    {(product.price * quantity).toLocaleString("es-AR")}
                   </p>
                 </div>
               </div>
@@ -111,20 +181,22 @@ export function CartPage() {
               <Button variant="outline" onClick={clearCart}>
                 Vaciar carrito
               </Button>
-              <Button
-                onClick={() => {
-                  alert(
-                    `¡Compra confirmada! Total: $${totalPrice.toLocaleString("es-AR")}`,
-                  );
-                  clearCart();
-                }}
-              >
-                Finalizar compra
-              </Button>
+              <Button onClick={handleOpenConfirm}>Finalizar compra</Button>
             </div>
           </div>
         </div>
       )}
+
+      <ConfirmOrderModal
+        isOpen={isConfirmOpen}
+        totalPrice={totalPrice}
+        totalItems={totalItems}
+        isSubmitting={isSubmitting}
+        onCancel={() => {
+          if (!isSubmitting) setIsConfirmOpen(false);
+        }}
+        onConfirm={handleConfirmOrder}
+      />
     </section>
   );
 }

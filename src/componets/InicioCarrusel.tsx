@@ -1,3 +1,4 @@
+// src/components/InicioCarrusel.tsx
 import { useEffect, useState, type JSX } from "react";
 import { Link } from "react-router-dom";
 import banerImg from "../assets/baner_inicio.jpg";
