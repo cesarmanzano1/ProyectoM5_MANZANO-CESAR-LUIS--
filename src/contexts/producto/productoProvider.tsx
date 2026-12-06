@@ -3,7 +3,10 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import {
   createProduct,
   deleteProduct,
+  restoreProduct,
+  moveProductToTrash,
   getProducts,
+  permanentDeleteProduct,
   updateProduct,
   type CreateProductInput,
   type UpdateProductInput,
@@ -41,15 +44,39 @@ export const ProductsProvider = ({ children }: { children: ReactNode }) => {
     return created;
   }, []);
 
-  const editProduct = useCallback(async (id: string, input: UpdateProductInput) => {
-    await updateProduct(id, input);
-    setProducts((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, ...input } : item)),
-    );
-  }, []);
+  const editProduct = useCallback(
+    async (id: string, input: UpdateProductInput) => {
+      await updateProduct(id, input);
+      setProducts((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, ...input } : item)),
+      );
+    },
+    [],
+  );
 
   const removeProduct = useCallback(async (id: string) => {
     await deleteProduct(id);
+    setProducts((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
+  const moveToTrash = useCallback(async (id: string) => {
+    await moveProductToTrash(id);
+    setProducts((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, isDeleted: true } : item)),
+    );
+  }, []);
+
+  const restoreFromTrash = useCallback(async (id: string) => {
+    await restoreProduct(id);
+    setProducts((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, isDeleted: false } : item,
+      ),
+    );
+  }, []);
+
+  const deleteProductPermanently = useCallback(async (id: string) => {
+    await permanentDeleteProduct(id);
     setProducts((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
@@ -62,8 +89,22 @@ export const ProductsProvider = ({ children }: { children: ReactNode }) => {
       addProduct,
       editProduct,
       removeProduct,
+      moveToTrash,
+      restoreFromTrash,
+      deleteProductPermanently,
     }),
-    [products, isLoading, error, refreshProducts, addProduct, editProduct, removeProduct],
+    [
+      products,
+      isLoading,
+      error,
+      refreshProducts,
+      addProduct,
+      editProduct,
+      removeProduct,
+      moveToTrash,
+      restoreFromTrash,
+      deleteProductPermanently,
+    ],
   );
 
   return (

@@ -97,15 +97,7 @@ export async function getOrdersByUser(userId: string): Promise<Order[]> {
     .map((d) => mapOrder(d.id, d.data()))
     .sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0));
 }
-// export async function getOrdersByUser(userId: string): Promise<Order[]> {
-//   const q = query(
-//     ordersCollection,
-//     where("userId", "==", userId),
-//     orderBy("createdAt", "desc"),
-//   );
-//   const snap = await getDocs(q);
-//   return snap.docs.map((d) => mapOrder(d.id, d.data()));
-// }
+
 
 export async function getAllOrders(): Promise<Order[]> {
   const q = query(ordersCollection, orderBy("createdAt", "desc"));

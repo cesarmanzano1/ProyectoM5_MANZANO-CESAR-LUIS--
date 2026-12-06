@@ -10,5 +10,8 @@ export interface ProductsContextType {
   addProduct: (input: CreateProductInput) => Promise<Product>;
   editProduct: (id: string, input: UpdateProductInput) => Promise<void>;
   removeProduct: (id: string) => Promise<void>;
+  moveToTrash: (id: string) => Promise<void>;
+restoreFromTrash: (id: string) => Promise<void>;
+deleteProductPermanently: (id: string) => Promise<void>;
 }
 

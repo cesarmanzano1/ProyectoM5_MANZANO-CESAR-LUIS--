@@ -1,15 +1,17 @@
 
 // //src/router/AppRoutes.tsx
-// src/router/AppRoutes.tsx
 import type { JSX } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Header } from "../componets/header";
+import { MainLayout } from "../layout/MainLayout";
 import { ProtectedAdminRoute } from "./ProtectedAdminRoute";
 import { ProtectedUserRoute } from "./ProtectedUserRoute";
 import { AdminLayout } from "../layout/AdminLayout";
 import { AdminProductList } from "../componets/admin/AdminProductList";
 import { AdminProductForm } from "../componets/admin/AdminProductForm";
 import { AdminOrderList } from "../componets/admin/AdminOrderList";
+import { AdminTrashView } from "../componets/admin/AdminTrashView";
+
 import { HomePage } from "../pages/HomePage";
 import { ProductsPage } from "../pages/ProductsPage";
 import { CartPage } from "../pages/CartPage";
@@ -28,18 +30,21 @@ export function AppRoutes({ onOpenCart }: AppRoutesProps): JSX.Element {
       <Header onOpenCart={onOpenCart} />
 
       <Routes>
-        {/* Rutas públicas */}
-        <Route path="/" element={<HomePage />} />
-        <Route path="/products" element={<ProductsPage />} />
+        {/* Rutas con contenedor centrado y márgenes responsive */}
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/products" element={<ProductsPage />} />
+
+          <Route element={<ProtectedUserRoute />}>
+            <Route path="/cart" element={<CartPage />} />
+            <Route path="/favorites" element={<FavoritesPage />} />
+            <Route path="/my-orders" element={<MyOrdersPage />} />
+          </Route>
+        </Route>
+
+        {/* Auth */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
-
-        {/* Rutas protegidas para usuario autenticado */}
-        <Route element={<ProtectedUserRoute />}>
-          <Route path="/cart" element={<CartPage />} />
-          <Route path="/favorites" element={<FavoritesPage />} />
-          <Route path="/my-orders" element={<MyOrdersPage />} />
-        </Route>
 
         {/* Rutas protegidas para rol admin */}
         <Route element={<ProtectedAdminRoute />}>
@@ -49,6 +54,7 @@ export function AppRoutes({ onOpenCart }: AppRoutesProps): JSX.Element {
             <Route path="products/new" element={<AdminProductForm />} />
             <Route path="products/edit/:id" element={<AdminProductForm />} />
             <Route path="orders" element={<AdminOrderList />} />
+            <Route path="trash" element={<AdminTrashView />} />
           </Route>
         </Route>
 
@@ -57,6 +63,7 @@ export function AppRoutes({ onOpenCart }: AppRoutesProps): JSX.Element {
     </>
   );
 }
+
 // import type { JSX } from "react";
 // import { Navigate, Route, Routes } from "react-router-dom";
 // import { Header } from "../componets/header";
@@ -66,10 +73,13 @@ export function AppRoutes({ onOpenCart }: AppRoutesProps): JSX.Element {
 // import { AdminProductList } from "../componets/admin/AdminProductList";
 // import { AdminProductForm } from "../componets/admin/AdminProductForm";
 // import { AdminOrderList } from "../componets/admin/AdminOrderList";
+// import { AdminTrashView } from "../componets/admin/AdminTrashView";
+
 // import { HomePage } from "../pages/HomePage";
 // import { ProductsPage } from "../pages/ProductsPage";
 // import { CartPage } from "../pages/CartPage";
 // import { FavoritesPage } from "../pages/FavoritesPage";
+// import { MyOrdersPage } from "../pages/MyOrdersPage";
 // import { LoginPage } from "../pages/LoginPage";
 // import { RegisterPage } from "../pages/RegisterPage";
 
@@ -93,6 +103,7 @@ export function AppRoutes({ onOpenCart }: AppRoutesProps): JSX.Element {
 //         <Route element={<ProtectedUserRoute />}>
 //           <Route path="/cart" element={<CartPage />} />
 //           <Route path="/favorites" element={<FavoritesPage />} />
+//           <Route path="/my-orders" element={<MyOrdersPage />} />
 //         </Route>
 
 //         {/* Rutas protegidas para rol admin */}
@@ -103,6 +114,7 @@ export function AppRoutes({ onOpenCart }: AppRoutesProps): JSX.Element {
 //             <Route path="products/new" element={<AdminProductForm />} />
 //             <Route path="products/edit/:id" element={<AdminProductForm />} />
 //             <Route path="orders" element={<AdminOrderList />} />
+//             <Route path="trash" element={<AdminTrashView />} />
 //           </Route>
 //         </Route>
 

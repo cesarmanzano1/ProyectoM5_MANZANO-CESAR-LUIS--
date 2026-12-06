@@ -127,7 +127,28 @@ export type ListProductsResult = {
   lastDoc: DocumentSnapshot | null;
   hasNextPage: boolean;
 };
+/********************* */
+export const moveProductToTrash = async (productId: string): Promise<void> => {
+  const docRef = doc(db, "products", productId);
+  await updateDoc(docRef, {
+    isDeleted: true,
+    updatedAt: serverTimestamp(),
+  });
+};
 
+export const restoreProduct = async (productId: string): Promise<void> => {
+  const docRef = doc(db, "products", productId);
+  await updateDoc(docRef, {
+    isDeleted: false,
+    updatedAt: serverTimestamp(),
+  });
+};
+
+export const permanentDeleteProduct = async (productId: string): Promise<void> => {
+  const docRef = doc(db, "products", productId);
+  await deleteDoc(docRef);
+};
+/*/**/
 export async function listProducts(
   params: ListProductsParams = {},
 ): Promise<ListProductsResult> {

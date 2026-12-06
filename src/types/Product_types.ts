@@ -8,5 +8,6 @@ export interface Product {
   stock: number;
   categoryId?: string;
   createdAt?: Date;
+  isDeleted?: boolean;
   updatedAt?: Date;
 }
