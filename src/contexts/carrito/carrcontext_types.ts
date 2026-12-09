@@ -22,8 +22,13 @@ export type CartAction =
       payload: string;
     }
   | {
+      type: "SET_CART";
+      payload: CartItem[];
+    } // <-- Sin punto y coma acá
+  | {
       type: "CLEAR_CART";
     };
+   
 
 //* Context Type:
 export interface CartContextType {

@@ -1,4 +1,5 @@
 // src/services/auth_error.ts
+// src/services/auth_error.ts
 import { FirebaseError } from "firebase/app";
 
 export function mapFirebaseAuthError(code: string): string {
@@ -18,9 +19,18 @@ export function mapFirebaseAuthError(code: string): string {
     case "auth/too-many-requests":
       return "Demasiados intentos fallidos. Esperá un momento antes de volver a intentar.";
     case "auth/popup-closed-by-user":
+    case "auth/cancelled-popup-request":
       return "Cerraste la ventana de inicio de sesión antes de completar el proceso.";
+    case "auth/popup-blocked":
+      return "El navegador bloqueó la ventana emergente de Google. Permití los pop-ups para este sitio.";
+    case "auth/unauthorized-domain":
+      return "Este dominio no está autorizado en Firebase Authentication (agregalo en Dominios autorizados).";
+    case "auth/operation-not-allowed":
+      return "El inicio de sesión con Google no está habilitado en Firebase Console.";
+    case "auth/account-exists-with-different-credential":
+      return "Ya existe una cuenta con ese correo registrada con contraseña. Iniciá sesión con tu correo y clave.";
     default:
-      return "Ocurrió un error inesperado al procesar la autenticación.";
+      return `Error de autenticación (${code}). Revisá la consola del navegador.`;
   }
 }
 

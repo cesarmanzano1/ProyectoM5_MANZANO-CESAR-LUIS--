@@ -54,7 +54,12 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
         items: state.items.filter((item) => item.product.id !== action.payload),
       };
     }
-
+    case "SET_CART": {
+      return {
+        ...state,
+        items: action.payload,
+      };
+    }
     case "CLEAR_CART": {
       return {
         ...state,
